@@ -1,11 +1,14 @@
 package dev.myleshenp.contentnotification.notification.telegram;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import static dev.myleshenp.contentnotification.constants.ApplicationConstants.CONTENT_SIZE_FOR_NOTIFICATIONS;
+import static dev.myleshenp.contentnotification.constants.ApplicationConstants.MESSAGE_TEMPLATE;
+import static dev.myleshenp.contentnotification.notification.telegram.TelegramMessageHelper.*;
+
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import dev.myleshenp.contentnotification.content.Content;
 import dev.myleshenp.contentnotification.content.ContentService;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -13,12 +16,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
-
-import java.util.regex.Pattern;
-
-import static dev.myleshenp.contentnotification.constants.ApplicationConstants.CONTENT_SIZE_FOR_NOTIFICATIONS;
-import static dev.myleshenp.contentnotification.constants.ApplicationConstants.MESSAGE_TEMPLATE;
-import static dev.myleshenp.contentnotification.notification.telegram.TelegramMessageHelper.*;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +26,7 @@ public class TelegramService {
 
     final TelegramRequestRepository repository;
     final ContentService contentService;
-    final ObjectMapper objectMapper;
+    final JsonMapper objectMapper;
     String messageTemplate = MESSAGE_TEMPLATE;
 
     @Async
@@ -136,7 +135,7 @@ public class TelegramService {
     private Content parseMessageToContent(String jsonMessage) {
         try {
             return objectMapper.readValue(jsonMessage, Content.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("Cannot parse message to content {}", jsonMessage);
             return null;
         }
